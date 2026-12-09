@@ -17,7 +17,7 @@
     "@sentry/serverless": "^7.74.1",
     "luxon": "^2.5.2",
     "superstruct": "^0.16.0",
-    "tar": "^8.0.2"
+    "tar": "^8.0.5"
   },
   "devDependencies": {
     "@tsconfig/node14": "^1.0.3",
