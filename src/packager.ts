@@ -141,6 +141,8 @@ const concatAllObjects = async (
 
           if (!recoveredFileExists) {
             const { Body: data } = await safeSend(client, bucket, key);
+            if (!(data instanceof stream.Readable))
+              throw exception("BadS3Response", `${key}`);
             await fs.mkdir(path.dirname(path.join(recoveryTempDir, key)), {
               recursive: true,
             });
@@ -184,8 +186,12 @@ const concatAllObjects = async (
 
     for (const { Key: key } of objects) {
       const { Body: data } = await safeSend(client, bucket, key);
+      if (!(data instanceof stream.Readable))
+        throw exception("BadS3Response", `${key}`);
 
-      await fs.appendFile(outputFile, data);
+      for await (const chunk of data) {
+        await fs.appendFile(outputFile, chunk);
+      }
       await fs.appendFile(outputFile, "\n");
     }
   }

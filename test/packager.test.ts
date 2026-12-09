@@ -11,7 +11,6 @@ import {
   S3Client,
 } from "@aws-sdk/client-s3";
 import { ScheduledEvent } from "aws-lambda";
-import getStream from "get-stream";
 import { promise as readdirp } from "readdirp";
 import S3rver from "s3rver";
 import { extract as extractTar } from "tar";
@@ -200,7 +199,8 @@ const getOutputObject = async (key: string) => {
     })
   );
 
-  return getStream.buffer(body);
+  if (body === undefined) throw new Error("Missing S3 object body");
+  return Buffer.from(await body.transformToByteArray());
 };
 
 const getSourceObject = async (key: string) => {
@@ -211,7 +211,8 @@ const getSourceObject = async (key: string) => {
     })
   );
 
-  return getStream.buffer(body);
+  if (body === undefined) throw new Error("Missing S3 object body");
+  return Buffer.from(await body.transformToByteArray());
 };
 
 const makeTempDir = (prefix: string) =>
