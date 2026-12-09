@@ -183,10 +183,11 @@ const extractOutputObject = async (key: string) => {
   const buffer = await getOutputObject(key);
   const tempDir = await makeTempDir("output");
 
-  await pipeline(
-    stream.Readable.from(buffer),
-    extractTar({ cwd: tempDir, strict: true })
-  );
+  await extractTar({
+    input: stream.Readable.from(buffer),
+    cwd: tempDir,
+    strict: true,
+  });
 
   return readdirp(tempDir);
 };
@@ -217,8 +218,6 @@ const getSourceObject = async (key: string) => {
 
 const makeTempDir = (prefix: string) =>
   fs.mkdtemp(path.join(os.tmpdir(), `${prefix}-`));
-
-const pipeline = util.promisify(stream.pipeline);
 
 const putObject = (key: string, data: Buffer) =>
   client.send(
