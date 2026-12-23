@@ -12,7 +12,7 @@ export const firehoseEventFactory = Factory.define<FirehoseTransformationEvent>(
     sourceKinesisStreamArn: `aws:arn:kinesis:${sequence}`,
     region: "us-east-1",
     records: kinesisRecordFactory.buildList(1),
-  })
+  }),
 );
 
 export const kinesisRecordFactory = Factory.define<

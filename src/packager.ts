@@ -61,7 +61,7 @@ export const handler: ScheduledHandler = Sentry.wrapHandler(
       serviceDay,
       recoveryPrefix,
       // Mimic the directory structure of the old OCS.LogUploader from RTR
-      path.join("root", "persistent-state", `${outputLabel}.txt`)
+      path.join("root", "persistent-state", `${outputLabel}.txt`),
     );
 
     const upload = new Upload({
@@ -76,7 +76,7 @@ export const handler: ScheduledHandler = Sentry.wrapHandler(
 
     await upload.done();
     await fs.rm(archiveRoot, { recursive: true });
-  }
+  },
 );
 
 /**
@@ -99,12 +99,12 @@ const concatAllObjects = async (
   outputPrefix: string,
   serviceDay: string,
   recoveryPrefix: string,
-  filename: string
+  filename: string,
 ) => {
   const prefix = path.posix.join(sourcePrefix, serviceDay);
   const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "temp-"));
   const recoveryTempDir = await fs.mkdtemp(
-    path.join(tempDir, "recovery-temp-")
+    path.join(tempDir, "recovery-temp-"),
   );
   const outputPath = path.join(tempDir, filename);
   await fs.mkdir(path.dirname(outputPath), { recursive: true });
@@ -113,7 +113,7 @@ const concatAllObjects = async (
   if (recoveryPrefix) {
     const recoveryPath = path.join(
       recoveryPrefix,
-      `ocs-saver-${outputPrefix}-1-${serviceDay}`
+      `ocs-saver-${outputPrefix}-1-${serviceDay}`,
     );
 
     for await (const {
@@ -124,7 +124,7 @@ const concatAllObjects = async (
       {
         Bucket: bucket,
         Prefix: recoveryPath,
-      }
+      },
     )) {
       if (objects === undefined)
         throw exception("BadS3Response", JSON.stringify(metadata));
@@ -136,7 +136,7 @@ const concatAllObjects = async (
           const recoveredFileExists = await objectExists(
             client,
             bucket,
-            recoveredKey
+            recoveredKey,
           );
 
           if (!recoveredFileExists) {
@@ -148,7 +148,7 @@ const concatAllObjects = async (
             });
             const recoveredFile = await fs.open(
               path.join(recoveryTempDir, key),
-              "w"
+              "w",
             );
 
             const lines = readline.createInterface({
@@ -254,6 +254,6 @@ const clearTempFolders = async () => {
   tempFolders
     .filter((f) => f.startsWith("temp-") || f.startsWith("recovery-temp-"))
     .forEach((folder) =>
-      fs.rm(path.join(os.tmpdir(), folder), { recursive: true })
+      fs.rm(path.join(os.tmpdir(), folder), { recursive: true }),
     );
 };
