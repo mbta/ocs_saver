@@ -11,7 +11,7 @@ import { mask as struct } from "superstruct";
 export const safeSend = async (
   client: S3Client,
   bucket: string,
-  key?: string
+  key?: string,
 ): Promise<GetObjectCommandOutput> => {
   const command = new GetObjectCommand({ Bucket: bucket, Key: key });
   const response = await client.send(command);
@@ -28,7 +28,7 @@ export const recoverLine = (line: string): string => {
 
   const { rawData } = JSON.parse(line);
   const events = wrapList(
-    JSON.parse(Buffer.from(rawData, "base64").toString())
+    JSON.parse(Buffer.from(rawData, "base64").toString()),
   );
   const { time } = struct(events[0], OCSEvent);
   const datetime = localFromISO(time);

@@ -20,26 +20,26 @@ const buildFirehoseEvent = (records: FirehoseTransformationEventRecord[]) =>
 
 const buildKinesisRecord = (
   id: string,
-  ocsEventAttrs: Record<PropertyKey, string | number | object>
+  ocsEventAttrs: Record<PropertyKey, string | number | object>,
 ) =>
   kinesisRecordFactory.build(
     { recordId: id },
-    { transient: { encodeEvent: ocsEventFactory.build(ocsEventAttrs) } }
+    { transient: { encodeEvent: ocsEventFactory.build(ocsEventAttrs) } },
   );
 
 const buildKinesisBatchRecord = (
   id: string,
-  ocsEventsAttrs: Array<Record<PropertyKey, string | number | object>>
+  ocsEventsAttrs: Array<Record<PropertyKey, string | number | object>>,
 ) =>
   kinesisRecordFactory.build(
     { recordId: id },
     {
       transient: {
         encodeData: JSON.stringify(
-          ocsEventsAttrs.map((attrs) => ocsEventFactory.build(attrs))
+          ocsEventsAttrs.map((attrs) => ocsEventFactory.build(attrs)),
         ),
       },
-    }
+    },
   );
 
 // prettier-ignore
@@ -145,7 +145,7 @@ test("generates partition keys based on the service day", async () => {
   ];
 
   const event = buildFirehoseEvent(
-    timesWithDays.map(({ id, time }) => buildKinesisRecord(id, { time }))
+    timesWithDays.map(({ id, time }) => buildKinesisRecord(id, { time })),
   );
   const expectedRecords = timesWithDays.map(({ id, day }) => ({
     recordId: id,
@@ -161,11 +161,11 @@ test("handles records with invalid data", async () => {
       kinesisRecordFactory.build({ recordId: "invalid-base64", data: "*" }),
       kinesisRecordFactory.build(
         { recordId: "invalid-json" },
-        { transient: { encodeData: "{" } }
+        { transient: { encodeData: "{" } },
       ),
       kinesisRecordFactory.build(
         { recordId: "invalid-event" },
-        { transient: { encodeData: '{"some": "value"}' } }
+        { transient: { encodeData: '{"some": "value"}' } },
       ),
       buildKinesisRecord("invalid-time", { time: "nope" }),
       buildKinesisRecord("valid", {}),
