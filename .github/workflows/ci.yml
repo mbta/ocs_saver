@@ -106,3 +106,6 @@ jobs:
     if: ${{ github.ref_type == 'branch' && github.ref_name == 'main' }}
     needs: [dry-deploy, format, lint, shellcheck, tests, typecheck, zizmor]
     uses: ./.github/workflows/deploy-dev.yml
+    secrets:
+      AWS_ROLE_ARN: ${{ secrets.AWS_ROLE_ARN }}
+      CACHE_UUID: ${{ secrets.CACHE_UUID }}

@@ -2,6 +2,11 @@ name: Deploy to Dev
 
 on:
   workflow_call:
+    secrets:
+      AWS_ROLE_ARN:
+        required: true
+      CACHE_UUID:
+        required: false
   workflow_dispatch:
 
 permissions:
